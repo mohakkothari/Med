@@ -1,0 +1,21 @@
+packages:
+  "framer-motion": "For premium page transitions and micro-interactions"
+  "date-fns": "For formatting medication schedules and reminder times"
+  "react-hook-form": "For form state management"
+  "@hookform/resolvers": "For form validation with Zod"
+  "zod": "For strict schema validation on forms"
+  "clsx": "For constructing Tailwind class names"
+  "tailwind-merge": "For merging Tailwind classes safely"
+
+images:
+  - path: "artifacts/pawdose/public/images/hero-bg.png"
+    description: "Soft abstract gradient background in light teal and lavender, medical and calming, blurred light leaks"
+    aspect_ratio: "16:9"
+  - path: "artifacts/pawdose/public/images/empty-state.png"
+    description: "Cute minimalist 3D illustration of a healthy happy dog and cat sitting together with a subtle medical cross icon, soft pastel colors"
+    aspect_ratio: "1:1"
+
+notes:
+  - Application uses generated hooks from @workspace/api-client-react
+  - Mobile-first design restricted to 430px max-width to simulate a native app experience
+  - Base64 image parsing assumes the browser's FileReader output is split to remove the data URI prefix before sending to the API

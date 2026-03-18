@@ -1,0 +1,372 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: PawDose API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: medications
+    description: Pet medication management
+  - name: reminders
+    description: Medication reminders
+  - name: ai
+    description: AI-powered medication parsing
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /medications:
+    get:
+      operationId: listMedications
+      tags: [medications]
+      summary: List all medications
+      responses:
+        "200":
+          description: List of medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Medication"
+    post:
+      operationId: createMedication
+      tags: [medications]
+      summary: Create a medication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMedicationBody"
+      responses:
+        "201":
+          description: Created medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+
+  /medications/{id}:
+    get:
+      operationId: getMedication
+      tags: [medications]
+      summary: Get a medication by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medication details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+        "404":
+          description: Not found
+    put:
+      operationId: updateMedication
+      tags: [medications]
+      summary: Update a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMedicationBody"
+      responses:
+        "200":
+          description: Updated medication
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Medication"
+    delete:
+      operationId: deleteMedication
+      tags: [medications]
+      summary: Delete a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /medications/{id}/reminders:
+    get:
+      operationId: getMedicationReminders
+      tags: [reminders]
+      summary: Get reminders for a medication
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reminder"
+
+  /reminders:
+    get:
+      operationId: listReminders
+      tags: [reminders]
+      summary: List all upcoming reminders
+      responses:
+        "200":
+          description: List of reminders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reminder"
+
+  /reminders/{id}/complete:
+    post:
+      operationId: completeReminder
+      tags: [reminders]
+      summary: Mark a reminder as completed (dose given)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+
+  /reminders/{id}/skip:
+    post:
+      operationId: skipReminder
+      tags: [reminders]
+      summary: Skip a reminder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated reminder
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reminder"
+
+  /ai/parse-medication:
+    post:
+      operationId: parseMedicationImage
+      tags: [ai]
+      summary: Parse medication details from an image using AI
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ParseMedicationImageBody"
+      responses:
+        "200":
+          description: Parsed medication details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ParsedMedication"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Medication:
+      type: object
+      properties:
+        id:
+          type: integer
+        petName:
+          type: string
+        medicineName:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        totalDoses:
+          type: integer
+          nullable: true
+        dosesGiven:
+          type: integer
+        startDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        nextDoseAt:
+          type: string
+          format: date-time
+          nullable: true
+        refillReminderAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - petName
+        - medicineName
+        - dosage
+        - frequency
+        - dosesGiven
+        - startDate
+        - isActive
+        - createdAt
+
+    CreateMedicationBody:
+      type: object
+      properties:
+        petName:
+          type: string
+        medicineName:
+          type: string
+        dosage:
+          type: string
+        frequency:
+          type: string
+        totalDoses:
+          type: integer
+          nullable: true
+        startDate:
+          type: string
+          format: date-time
+        notes:
+          type: string
+          nullable: true
+      required:
+        - petName
+        - medicineName
+        - dosage
+        - frequency
+        - startDate
+
+    Reminder:
+      type: object
+      properties:
+        id:
+          type: integer
+        medicationId:
+          type: integer
+        type:
+          type: string
+          enum: [dose, refill]
+        scheduledAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        skippedAt:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          enum: [pending, completed, skipped]
+        medication:
+          $ref: "#/components/schemas/Medication"
+          nullable: true
+      required:
+        - id
+        - medicationId
+        - type
+        - scheduledAt
+        - status
+
+    ParseMedicationImageBody:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+          description: Base64 encoded image data
+        mimeType:
+          type: string
+          description: Image MIME type (e.g., image/jpeg)
+      required:
+        - imageBase64
+        - mimeType
+
+    ParsedMedication:
+      type: object
+      properties:
+        petName:
+          type: string
+          nullable: true
+        medicineName:
+          type: string
+          nullable: true
+        dosage:
+          type: string
+          nullable: true
+        frequency:
+          type: string
+          nullable: true
+        totalDoses:
+          type: integer
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        confidence:
+          type: string
+          enum: [high, medium, low]
+      required:
+        - confidence
